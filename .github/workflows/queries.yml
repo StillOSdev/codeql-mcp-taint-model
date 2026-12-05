@@ -1,0 +1,39 @@
+name: queries
+
+# Compiles the pack and runs the fixture suite on a clean runner.
+#
+# The suite is six assertions, not three: every query must find exactly one
+# issue in tests/vulnerable AND exactly zero in tests/safe. A query that
+# matched every filesystem call would pass the first half on its own, which
+# is why the zero-results half exists.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  fixtures:
+    name: compile and run the fixture suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the CodeQL CLI bundle
+        run: |
+          curl -sSL -o bundle.tar.gz \
+            https://github.com/github/codeql-action/releases/latest/download/codeql-bundle-linux64.tar.gz
+          tar xzf bundle.tar.gz
+          echo "CODEQL=$PWD/codeql/codeql" >> "$GITHUB_ENV"
+          "$PWD/codeql/codeql" version --format=terse
+
+      - name: Resolve pack dependencies
+        run: |
+          cd javascript
+          "$CODEQL" pack install
+
+      - name: Compile every query
+        run: "$CODEQL" query compile --threads=0 javascript
+
+      - name: Run the fixture suite
+        run: tests/run.sh

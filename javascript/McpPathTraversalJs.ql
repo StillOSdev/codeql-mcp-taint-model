@@ -16,7 +16,21 @@ class McpPathConfig extends TaintTracking::Configuration {
     s.(RemoteFlowSource).getSourceType() = mcpToolArgSourceType()
   }
   override predicate isSink(DataFlow::Node s) { s instanceof TaintedPath::Sink }
-  override predicate isSanitizer(DataFlow::Node n) { n instanceof TaintedPath::Sanitizer }
+  override predicate isSanitizer(DataFlow::Node n) {
+    n instanceof TaintedPath::Sanitizer
+    or
+    // `path.basename(x)` returns the last path component, which by definition
+    // contains no separator and so cannot be `..`-anything. It is a real barrier.
+    //
+    // This is NOT covered by TaintedPath::Sanitizer. The stock TaintedPath query
+    // gets basename right through the normalized/unnormalized FLOW LABELS in
+    // TaintedPath::Configuration; a plain TaintTracking::Configuration has no
+    // labels, so that knowledge is simply absent here. Measured: without this
+    // clause the query reports the containment-checked handler in
+    // tests/safe/path-traversal.js, and that false positive is what the
+    // zero-results half of the test suite is for.
+    n = DataFlow::moduleMember("path", "basename").getACall()
+  }
 }
 
 from McpPathConfig cfg, DataFlow::PathNode source, DataFlow::PathNode sink
