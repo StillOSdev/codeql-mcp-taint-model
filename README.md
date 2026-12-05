@@ -1,5 +1,7 @@
 # CodeQL taint model for MCP tool-call arguments (JavaScript/TypeScript)
 
+[![queries](https://github.com/StillOSdev/codeql-mcp-taint-model/actions/workflows/queries.yml/badge.svg)](https://github.com/StillOSdev/codeql-mcp-taint-model/actions/workflows/queries.yml)
+
 CodeQL's default threat model does not treat **Model Context Protocol (MCP) tool-call arguments** as untrusted input. But those arguments come from an LLM's context (documents it read, pages it fetched, other tools' output), which makes them an attacker-reachable channel, just like an HTTP parameter. As a result, the stock `CommandInjection`, `TaintedPath` and `SqlInjection` queries report **nothing** on MCP servers that pass tool arguments straight into a shell.
 
 This pack adds MCP tool arguments as a remote flow source for the official `@modelcontextprotocol/sdk` registration APIs (`server.tool`, `server.registerTool`, low-level `setRequestHandler(CallToolRequestSchema, ...)`), plus three path-problem queries:
