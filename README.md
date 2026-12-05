@@ -1,3 +1,5 @@
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/StillOSdev/codeql-mcp-taint-model/badge)](https://securityscorecards.dev/viewer/?uri=github.com/StillOSdev/codeql-mcp-taint-model)
+
 # CodeQL taint model for MCP tool-call arguments (JavaScript/TypeScript)
 
 [![queries](https://github.com/StillOSdev/codeql-mcp-taint-model/actions/workflows/queries.yml/badge.svg)](https://github.com/StillOSdev/codeql-mcp-taint-model/actions/workflows/queries.yml)
