@@ -33,7 +33,7 @@ jobs:
           "$CODEQL" pack install
 
       - name: Compile every query
-        run: "$CODEQL" query compile --threads=0 javascript
+        run: $CODEQL query compile --threads=0 javascript
 
       - name: Run the fixture suite
         run: tests/run.sh
